@@ -1,4 +1,5 @@
 use std::{borrow::Cow, fmt};
+use std::ops::Deref;
 
 use crate::utils::escape_html_to;
 
@@ -67,6 +68,16 @@ where
             Some(value) => value.render_escaped(f),
             None => Ok(()),
         }
+    }
+}
+
+impl<T> RenderEscaped for std::sync::Arc<T>
+where
+    T: RenderEscaped + ?Sized,
+{
+    #[inline]
+    fn render_escaped(&self, f: &mut (dyn fmt::Write + '_)) -> fmt::Result {
+        self.deref().render_escaped(f)
     }
 }
 
